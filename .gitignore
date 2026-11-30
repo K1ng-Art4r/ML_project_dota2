@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (keep README files)
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+
+# Model artifacts
+artifacts/models/*
+!artifacts/models/README.md
+*.joblib
+*.pkl
+*.cbm
+
+# Local Kaggle credentials
+.kaggle/
+kaggle.json
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
