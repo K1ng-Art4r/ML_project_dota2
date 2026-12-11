@@ -31,9 +31,10 @@ def main():
     metrics = evaluate_probabilities(y_val, probabilities, model_name="Logistic Regression")
     predictions = build_prediction_table(split.validation, y_val, probabilities, model_name="Logistic Regression")
 
-    Path("reports/metrics").mkdir(parents=True, exist_ok=True)
-    Path("reports/metrics/baseline_validation.csv").write_text(pd.DataFrame([metrics]).to_csv(index=False), encoding="utf-8")
-    predictions.to_csv("reports/metrics/baseline_validation_predictions.csv", index=False)
+    metrics_dir = Path("data/processed/metrics")
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([metrics]).to_csv(metrics_dir / "baseline_validation.csv", index=False)
+    predictions.to_csv(metrics_dir / "baseline_validation_predictions.csv", index=False)
     Path("artifacts/models").mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "feature_columns": features, "target": "radiant_win", "threshold": 0.5},
                 "artifacts/models/logistic_regression_baseline.joblib")

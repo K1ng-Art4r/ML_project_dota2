@@ -46,7 +46,8 @@ def combination_win_rates(picks: pd.DataFrame, k: int = 2, min_matches: int = 50
         labels = [hero_names.get(hero_id, str(hero_id)) if hero_names else str(hero_id) for hero_id in combo]
         rows.append({"combo_ids": combo, "combo": " + ".join(labels), "games": games,
                      "wins": wins, "win_rate": wins / games})
-    return pd.DataFrame(rows).sort_values(["win_rate", "games"], ascending=[False, False]).reset_index(drop=True)
+    results = pd.DataFrame(rows, columns=["combo_ids", "combo", "games", "wins", "win_rate"])
+    return results.sort_values(["win_rate", "games"], ascending=[False, False], ignore_index=True)
 
 
 def historical_synergy_features(picks: pd.DataFrame, matches: pd.DataFrame,
