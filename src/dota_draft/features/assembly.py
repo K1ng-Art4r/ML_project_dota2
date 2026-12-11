@@ -25,3 +25,11 @@ def merge_match_features(dataset: pd.DataFrame, *feature_tables: pd.DataFrame) -
     if had_match_id_index:
         result = result.set_index("match_id")
     return result
+
+
+def side_features(radiant: pd.DataFrame, dire: pd.DataFrame) -> pd.DataFrame:
+    """Combine the two sides' features and their Radiant-minus-Dire differences."""
+    return pd.concat(
+        [radiant.add_prefix("radiant_"), dire.add_prefix("dire_"), (radiant - dire).add_suffix("_diff")],
+        axis=1,
+    )

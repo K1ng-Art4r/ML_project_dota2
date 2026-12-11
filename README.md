@@ -25,7 +25,7 @@ dota-draft-prediction/
 │   ├── 01_eda.ipynb         # исследование данных и графики
 │   ├── 02_model_analysis.ipynb # сравнение моделей и метрик
 │   ├── 03_anomaly_analysis.ipynb # Isolation Forest и анализ ошибок
-│   └── archive/             # исходный ноутбук команды без потери истории
+│   └── 04_historical_experiment.ipynb # история, важность признаков и ансамбли
 ├── src/dota_draft/
 │   ├── data/                # загрузка и preprocessing
 │   ├── features/            # признаки драфта, статистика, синергия, форма
@@ -42,10 +42,10 @@ dota-draft-prediction/
 
 ## Быстрый старт локально
 
-Требуется Python 3.10 или новее.
+Для полного эксперимента проверена установка с Python 3.12. На macOS для LightGBM и XGBoost может понадобиться `brew install libomp`.
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate          # macOS / Linux
 # .venv\Scripts\activate         # Windows
 pip install -r requirements.txt
@@ -76,6 +76,18 @@ python scripts/compare_models.py
 python scripts/run_anomaly.py
 ```
 
+## Эксперимент с историческими признаками
+
+```bash
+python scripts/run_historical_experiment.py --data-dir data/raw
+```
+
+`--data-dir` указывает на каталог с распакованными файлами `main_metadata.csv`, `picks_bans.csv`, `teams.csv` и `players.csv`. Файлы могут лежать в подпапках. При запуске без этого аргумента KaggleHub загружает версию 257, использованную в Colab. Архив занимал около 8,6 ГБ, распакованный набор — около 48,5 ГБ.
+
+После запуска матрицы признаков сохраняются в `data/processed/historical/`, а метрики, веса ансамбля и важность признаков — в `reports/metrics/historical/`. Откройте `notebooks/04_historical_experiment.ipynb` для просмотра таблиц и графиков.
+
+Скрипт сравнивает наборы признаков на Logistic Regression и CatBoost, отдельно запускает LightGBM на разреженной матрице и сравнивает четыре базовые модели с soft voting, weighted soft voting и stacking. Веса и метамодель обучаются на прогнозах трёх последовательных OOF-фолдов внутри Train. Train включает только матчи, закончившиеся до начала Validation. Итоговое сравнение в этом эксперименте выполняется на Validation.
+
 ## Работа в Google Colab
 
 1. Откройте нужный ноутбук из `notebooks/` в Colab (можно загрузить его через GitHub).
@@ -83,8 +95,8 @@ python scripts/run_anomaly.py
 3. Установите зависимости и пакет:
 
 ```python
-!git clone https://github.com/<USERNAME>/<REPOSITORY>.git
-%cd <REPOSITORY>
+!git clone https://github.com/K1ng-Art4r/ML_project_dota2.git
+%cd ML_project_dota2
 !pip install -q -r requirements.txt
 !pip install -q -e .
 ```
@@ -106,14 +118,14 @@ python scripts/run_anomaly.py
 
 **Важно:** в текущем командном ноутбуке тестовая выборка уже использовалась для сравнения нескольких вариантов baseline. Поэтому на этапе подбора гиперпараметров ориентируйтесь только на Validation. Test не используйте для выбора признаков и параметров; при описании итогового результата честно укажите, что тестовая выборка уже просматривалась на предыдущем этапе.
 
-Временные признаки (форма команд, исторический win rate героя и синергия) должны рассчитываться только по матчам, произошедшим строго раньше прогнозируемого матча.
+В эксперименте с историей команды, игрока и героя результат предыдущего матча учитывается только после его завершения и строго до старта прогнозируемого матча.
 
-## Текущая реализация и ограничения
+## Базовый пайплайн и дополнительные эксперименты
 
 - Исходный baseline — Logistic Regression на multi-hot признаках пиков и банов со значениями `-1 / 0 / +1`.
 - В качестве простой контрольной модели используется `DummyClassifier(strategy="prior")`.
 - В текущем ноутбуке признаки драфта строились для всей таблицы. Для новых экспериментов рекомендуется обучать генератор признаков на Train и одинаково применять его к Validation/Test; не использовать будущие исходы при создании исторических признаков.
-- Функции `historical_hero_features`, `historical_synergy_features` и `historical_team_form` доступны в `src/dota_draft/features/`; их можно объединить с основной таблицей через `merge_match_features`. Форма команд реализована с проверкой наличия `radiant_team_id` и `dire_team_id`. Текущая загрузка в исходном ноутбуке эти поля не использовала; если их нет в исходных CSV, этот блок пока недоступен без дополнительного источника.
+- Функции `historical_hero_features`, `historical_synergy_features` и `historical_team_form` доступны в `src/dota_draft/features/`; их можно объединить с основной таблицей через `merge_match_features`. Форма команд реализована с проверкой наличия `radiant_team_id` и `dire_team_id`. Пайплайн с историческими признаками сопоставляет идентификаторы из `main_metadata.csv` и `teams.csv`.
 - Определение позиций героев пока не реализовано: в текущих файлах есть порядок драфта, но он не равен игровой позиции героя.
 - Isolation Forest используется для оценки необычности драфта, а не для предсказания победителя.
 

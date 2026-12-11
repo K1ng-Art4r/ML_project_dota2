@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-experiments = ["catboost>=1.2"]
+experiments = ["catboost>=1.2", "lightgbm>=4.0", "xgboost>=2.0", "tqdm>=4.65"]
 data = ["kagglehub>=0.3.8", "pyarrow>=14"]
 notebooks = ["jupyter>=1.0", "matplotlib>=3.8", "seaborn>=0.13"]
 test = ["pytest>=8.0"]
