@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
 .env
@@ -13,6 +14,9 @@ data/raw/*
 !data/raw/README.md
 data/processed/*
 !data/processed/README.md
+
+# Generated experiment reports
+reports/metrics/historical/
 
 # Model artifacts
 artifacts/models/*
