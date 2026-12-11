@@ -15,9 +15,6 @@ data/raw/*
 data/processed/*
 !data/processed/README.md
 
-# Generated experiment reports
-reports/metrics/historical/
-
 # Model artifacts
 artifacts/models/*
 !artifacts/models/README.md

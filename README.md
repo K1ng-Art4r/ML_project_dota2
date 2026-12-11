@@ -20,7 +20,7 @@ dota-draft-prediction/
 ├── .gitignore
 ├── data/
 │   ├── raw/                 # локальные исходные файлы (не коммитить)
-│   └── processed/           # подготовленные таблицы (не коммитить)
+│   └── processed/           # подготовленные таблицы и метрики (локально)
 ├── notebooks/
 │   ├── 01_eda.ipynb         # исследование данных и графики
 │   ├── 02_model_analysis.ipynb # сравнение моделей и метрик
@@ -34,10 +34,7 @@ dota-draft-prediction/
 │   ├── evaluation/          # метрики и таблицы предсказаний
 │   └── anomaly/             # Isolation Forest
 ├── scripts/                 # запуск повторяемых задач из терминала
-├── configs/                 # настройки экспериментов
-├── reports/                 # отчёты, графики и метрики
-├── artifacts/models/        # сохранённые модели (не коммитить)
-└── tests/                   # быстрые проверки функций
+└── artifacts/models/        # сохранённые модели (не коммитить)
 ```
 
 ## Быстрый старт локально
@@ -68,7 +65,7 @@ python scripts/prepare_data.py
 python scripts/compare_models.py
 ```
 
-По умолчанию модели обучаются на Train и оцениваются на Validation. Итоговые метрики сохраняются в `reports/metrics/model_comparison_validation.csv`.
+По умолчанию модели обучаются на Train и оцениваются на Validation. Итоговые метрики сохраняются в `data/processed/metrics/model_comparison_validation.csv`.
 
 Запустить анализ аномалий:
 
@@ -84,15 +81,13 @@ python scripts/run_historical_experiment.py --data-dir data/raw
 
 `--data-dir` указывает на каталог с распакованными файлами `main_metadata.csv`, `picks_bans.csv`, `teams.csv` и `players.csv`. Файлы могут лежать в подпапках. При запуске без этого аргумента KaggleHub загружает версию 257, использованную в Colab. Архив занимал около 8,6 ГБ, распакованный набор — около 48,5 ГБ.
 
-После запуска матрицы признаков сохраняются в `data/processed/historical/`, а метрики, веса ансамбля и важность признаков — в `reports/metrics/historical/`. Откройте `notebooks/04_historical_experiment.ipynb` для просмотра таблиц и графиков.
+После запуска матрицы признаков сохраняются в `data/processed/historical/`, а метрики, веса ансамбля и важность признаков — в `data/processed/metrics/historical/`. Откройте `notebooks/04_historical_experiment.ipynb` для просмотра таблиц и графиков.
 
 Скрипт сравнивает наборы признаков на Logistic Regression и CatBoost, отдельно запускает LightGBM на разреженной матрице и сравнивает четыре базовые модели с soft voting, weighted soft voting и stacking. Веса и метамодель обучаются на прогнозах трёх последовательных OOF-фолдов внутри Train. Train включает только матчи, закончившиеся до начала Validation. Итоговое сравнение в этом эксперименте выполняется на Validation.
 
 ## Работа в Google Colab
 
-1. Откройте нужный ноутбук из `notebooks/` в Colab (можно загрузить его через GitHub).
-2. В первой ячейке укажите URL своего репозитория и выполните `git clone`.
-3. Установите зависимости и пакет:
+Откройте ноутбук из `notebooks/` через GitHub. В отдельной ячейке клонируйте репозиторий и установите зависимости.
 
 ```python
 !git clone https://github.com/K1ng-Art4r/ML_project_dota2.git
@@ -101,10 +96,7 @@ python scripts/run_historical_experiment.py --data-dir data/raw
 !pip install -q -e .
 ```
 
-4. Данные скачиваются через KaggleHub. При необходимости настройте Kaggle credentials в Colab Secrets или загрузите `kaggle.json` в runtime (не коммитьте его).
-5. В ноутбуках оставляем визуализации и экспериментальный анализ. Повторяемую логику импортируем из `src/dota_draft/`. Для деревьев есть `evaluation/interpretability.py`; SHAP можно установить отдельно через `pip install ".[interpretability]"`.
-
-Если вы открываете ноутбук из уже смонтированного Google Drive, сначала перейдите в папку репозитория или добавьте `src/` в `sys.path`.
+При необходимости настройте доступ к Kaggle через Colab Secrets.
 
 ## Валидация и метрики
 
@@ -136,9 +128,3 @@ python scripts/run_historical_experiment.py --data-dir data/raw
 - **Веня:** аномалии, анализ ошибок, визуализация и интерпретация.
 
 Работайте в отдельных ветках и объединяйте изменения через Pull Request. Не редактируйте одновременно один и тот же Colab-ноутбук.
-
-## Тесты
-
-```bash
-pytest -q
-```

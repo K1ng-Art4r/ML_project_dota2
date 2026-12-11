@@ -19,7 +19,7 @@ def main():
         "--features-dir", type=Path, default=Path("data/processed/historical")
     )
     parser.add_argument(
-        "--reports-dir", type=Path, default=Path("reports/metrics/historical")
+        "--reports-dir", type=Path, default=Path("data/processed/metrics/historical")
     )
     args = parser.parse_args()
 

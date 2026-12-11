@@ -10,7 +10,7 @@ from dota_draft.evaluation.experiment import compare_default_models
 def main():
     parser = argparse.ArgumentParser(description="Compare Dota draft classifiers on Validation")
     parser.add_argument("--dataset", type=Path, default=Path("data/processed/dota2_drafts_ml.parquet"))
-    parser.add_argument("--output", type=Path, default=Path("reports/metrics/model_comparison_validation.csv"))
+    parser.add_argument("--output", type=Path, default=Path("data/processed/metrics/model_comparison_validation.csv"))
     parser.add_argument("--without-catboost", action="store_true", help="Не запускать CatBoost")
     args = parser.parse_args()
 
