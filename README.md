@@ -25,7 +25,8 @@ dota-draft-prediction/
 │   ├── 01_eda.ipynb         # исследование данных и графики
 │   ├── 02_model_analysis.ipynb # сравнение моделей и метрик
 │   ├── 03_anomaly_analysis.ipynb # Isolation Forest и анализ ошибок
-│   └── 04_historical_experiment.ipynb # история, важность признаков и ансамбли
+│   ├── 04_historical_experiment.ipynb # ошибки, вклад драфта и оценка на Test
+│   └── 05_model_explanations.ipynb # интерпретация SHAP и LIME
 ├── src/dota_draft/
 │   ├── data/                # загрузка и preprocessing
 │   ├── features/            # признаки драфта, статистика, синергия, форма
@@ -77,9 +78,7 @@ python scripts/run_anomaly.py
 python scripts/run_historical_experiment.py --data-dir data/raw
 ```
 
-После запуска матрицы признаков сохраняются в `data/processed/historical/`, а метрики, веса ансамбля и важность признаков в `data/processed/metrics/historical/`. Откройте `notebooks/04_historical_experiment.ipynb` для просмотра таблиц и графиков.
-
-Скрипт сравнивает наборы признаков на Logistic Regression и CatBoost, отдельно запускает LightGBM на разреженной матрице и сравнивает четыре базовые модели с soft voting, weighted soft voting и stacking. Веса и метамодель обучаются на прогнозах трёх последовательных OOF-фолдов внутри Train. Train включает только матчи, закончившиеся до начала Validation. Итоговое сравнение в этом эксперименте выполняется на Validation.
+Скрипт сохраняет признаки, обученные модели и метрики. Ноутбук `04_historical_experiment.ipynb` показывает сравнение моделей, анализ ошибок и вклад драфта. В `05_model_explanations.ipynb` собраны SHAP и LIME для CatBoost и Stacking. [Выводы по запуску в Colab](CONCLUSIONS.md).
 
 ## Работа в Google Colab
 

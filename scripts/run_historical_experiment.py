@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+import joblib
 import pandas as pd
 from scipy.sparse import csr_matrix, save_npz
 
@@ -39,7 +40,8 @@ def main():
         args.features_dir / "dota2_base_draft_feature_names.csv", index=False
     )
 
-    reports = run_historical_experiment(data)
+    reports, ensemble = run_historical_experiment(data)
+    joblib.dump(ensemble, args.features_dir / "ensemble.joblib", compress=3)
     args.reports_dir.mkdir(parents=True, exist_ok=True)
     for name, table in reports.items():
         table.to_csv(args.reports_dir / f"{name}.csv", index=False)
