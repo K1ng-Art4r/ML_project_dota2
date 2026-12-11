@@ -1,5 +1,6 @@
 """Fit ensembles on chronological out-of-fold predictions."""
 
+from dataclasses import dataclass
 from itertools import pairwise
 from time import perf_counter
 
@@ -72,9 +73,38 @@ def _meta_transform(probabilities):
     return logit(np.clip(probabilities, 1e-5, 1 - 1e-5))
 
 
-def compare_ensembles(
-    X_train, y_train, X_val, y_val, start_times, end_times, templates, fitted
-):
+@dataclass
+class FittedEnsemble:
+    estimators: dict
+    weights: np.ndarray
+    meta_model: object
+
+    def base_predictions(self, features):
+        return {
+            name: model.predict_proba(features)[:, 1]
+            for name, model in self.estimators.items()
+        }
+
+    def predict_stacking(self, features):
+        probabilities = np.column_stack(list(self.base_predictions(features).values()))
+        return self.meta_model.predict_proba(_meta_transform(probabilities))[:, 1]
+
+    def predict_all(self, features):
+        predictions = self.base_predictions(features)
+        matrix = np.column_stack(list(predictions.values()))
+        predictions.update(
+            {
+                "Soft Voting": matrix.mean(axis=1),
+                "Weighted Soft Voting": matrix @ self.weights,
+                "Stacking": self.meta_model.predict_proba(_meta_transform(matrix))[
+                    :, 1
+                ],
+            }
+        )
+        return predictions
+
+
+def fit_ensemble(X_train, y_train, start_times, end_times, templates, fitted):
     oof, oof_labels, fold_scores = chronological_oof(
         X_train, y_train, start_times, end_times, templates
     )
@@ -84,33 +114,11 @@ def compare_ensembles(
         StandardScaler(), LogisticRegression(C=1.0, max_iter=2000, random_state=42)
     ).fit(_meta_transform(oof), oof_labels)
 
-    predictions = {}
-    for name, template in templates.items():
-        model = fitted.get(name)
-        if model is None:
-            model = clone(template).fit(X_train, y_train)
-        predictions[name] = model.predict_proba(X_val)[:, 1]
-
-    val_predictions = np.column_stack(list(predictions.values()))
-    predictions.update(
-        dict(
-            zip(
-                ENSEMBLE_NAMES,
-                (
-                    val_predictions @ equal_weights,
-                    val_predictions @ weights,
-                    meta_model.predict_proba(_meta_transform(val_predictions))[:, 1],
-                ),
-            )
-        )
-    )
-    scores = pd.DataFrame(
-        [
-            score_model(name, y_val, probabilities)
-            for name, probabilities in predictions.items()
-        ]
-    ).sort_values("ROC-AUC", ascending=False, ignore_index=True)
+    estimators = {
+        name: fitted[name] if name in fitted else clone(template).fit(X_train, y_train)
+        for name, template in templates.items()
+    }
     weights_table = pd.DataFrame(
         {"Model": list(templates), "Weight": weights}
     ).sort_values("Weight", ascending=False, ignore_index=True)
-    return scores, fold_scores, weights_table
+    return FittedEnsemble(estimators, weights, meta_model), fold_scores, weights_table

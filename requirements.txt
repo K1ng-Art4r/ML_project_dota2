@@ -13,4 +13,5 @@ xgboost>=2.0
 tqdm>=4.65
 jupyter>=1.0
 nbformat>=5.9
-# Optional SHAP support: pip install ".[interpretability]"
+shap>=0.45
+lime>=0.2.0.1
